@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음시</title>
+<meta name="claude:search" content="오늘의 날씨와 지금 기분을 고르면 어울리는 한국 명시 한 편을 보여주는 시 처방 앱입니다. 마음에 드는 시는 저장함에 모아 두고, 앱이 시를 한 줄씩 천천히 읽어 주면 그 줄을 소리 내어 따라 읽을 수 있습니다. 날씨에 따라 하늘 그림과 색이 바뀌고, 시는 명조체로 넉넉한 여백 속에 놓입니다. 시 낭독, 오늘의 시, 감성 힐링 앱이라고도 부를 수 있습니다.">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="마음시">
+<meta name="theme-color" content="#ffd86b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3eefa,#17121f);--ink:light-dark(#2a1f3d,#f1ecf8);--soft:light-dark(#6d6180,#b6aac8);
+--card:light-dark(#ffffff,#221b2e);--line:light-dark(#e2d9ee,#352b45);--acc:#ff6f4f;--accInk:#fff;
+--sky:#ffd86b;--skyInk:#3a2a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-w=cloud]{--sky:#b9b2cf;--skyInk:#2a2340}
+:root[data-w=rain]{--sky:#6f86b3;--skyInk:#fff}
+:root[data-w=snow]{--sky:#dfe7f5;--skyInk:#26304a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{background:var(--sky);color:var(--skyInk);transition:background .6s}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:14px}
+.brand{font:700 22px/1 "Gowun Batang",serif;letter-spacing:.02em}
+nav{display:flex;gap:4px}
+nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:999px;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:color-mix(in srgb,var(--skyInk) 14%,transparent);font-weight:700}
+.sky{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:end;gap:10px;padding:8px 0 18px}
+.sky h1{font:700 clamp(28px,7vw,42px)/1.12 "Gowun Batang",serif;margin:0 0 6px}
+.sky p{margin:0;font-size:15px;opacity:.85}
+.sky svg{width:150px;height:110px;display:block}
+.pick{padding:16px 0 4px}
+.pick h2{font-size:14px;color:var(--soft);font-weight:400;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:44px;font-size:16px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.poem{background:var(--card);border-radius:22px;padding:28px 24px 22px;margin:10px 0 18px;box-shadow:0 1px 0 var(--line)}
+.why{font-size:14px;color:var(--soft);margin:0 0 14px}
+.poem h3{font:700 clamp(26px,6vw,34px)/1.2 "Gowun Batang",serif;margin:0}
+.poet{color:var(--soft);margin:4px 0 22px}
+.lines{font:18px/1.95 "Gowun Batang",serif}
+.ln{display:block;width:100%;text-align:left;border:0;background:none;padding:0 8px;margin:0 -8px;border-radius:8px;white-space:pre-wrap;transition:opacity .3s,background .3s}
+.gap{height:1.1em}
+.reading .ln{opacity:.35}
+.reading .ln.on{opacity:1;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.src{font-size:13px;color:var(--soft);margin:22px 0 0}
+.acts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 12px}
+.btn{border:0;border-radius:14px;padding:12px 10px;min-height:52px;background:var(--card);border:1.5px solid var(--line);font-size:16px}
+.btn.main{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700}
+.btn.saved{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:14px 22px;font-size:14px;color:var(--soft);margin-bottom:26px}
+.opts label{display:flex;align-items:center;gap:8px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;min-height:40px}
+.empty{text-align:center;color:var(--soft);padding:40px 10px}
+.list{list-style:none;padding:0;margin:16px 0}
+.list li{margin-bottom:10px}
+.list button{width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.list b{font:700 19px "Gowun Batang",serif;display:block}
+.list span{color:var(--soft);font-size:14px}
+footer{font-size:13px;color:var(--soft);padding:10px 0 40px;border-top:1px solid var(--line);margin-top:10px}
+.note{font-size:13px;color:var(--soft);margin:2px 0 18px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:420px){.sky{grid-template-columns:minmax(0,1fr) 110px}.sky svg{width:110px;height:84px}.poem{padding:22px 18px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><span class="brand">마음시</span>
+   <nav><a href="#" id="navToday">오늘의 시</a><a href="#saved" id="navSaved">저장함</a></nav></div>
+  <div class="sky"><div><h1 id="hello">오늘, 마음에 시 한 편</h1><p id="sub">날씨와 기분을 고르면 어울리는 시를 건네 드려요.</p></div><svg id="art" viewBox="0 0 150 110" aria-hidden="true"></svg></div>
+ </div>
+</header>
+<main class="wrap">
+ <section id="today">
+  <div class="pick">
+   <h2>오늘 날씨</h2><div class="chips" id="wChips"></div>
+   <h2>지금 마음</h2><div class="chips" id="mChips"></div>
+  </div>
+  <div id="pickFirst" class="empty">지금 마음을 골라 주세요.</div>
+  <div id="poemBox" hidden>
+   <article class="poem" id="poem"></article>
+   <div class="acts">
+    <button class="btn main" id="readBtn">따라 읽기</button>
+    <button class="btn" id="saveBtn">저장</button>
+    <button class="btn" id="nextBtn">다른 시</button>
+   </div>
+   <p class="note" id="readNote">앱이 한 줄을 읽고 잠시 쉬면, 그 줄을 소리 내어 따라 읽어 보세요. 줄을 누르면 그 줄부터 읽어요.</p>
+   <div class="opts">
+    <label>읽는 속도 <select id="rate"><option value="0.7">아주 느리게</option><option value="0.8" selected>느리게</option><option value="1">보통</option></select></label>
+    <label>줄마다 쉬기 <select id="pause"><option value="2">2초</option><option value="3" selected>3초</option><option value="5">5초</option></select></label>
+   </div>
+  </div>
+ </section>
+ <section id="saved" hidden>
+  <ul class="list" id="savedList"></ul>
+  <div class="empty" id="savedEmpty">마음에 드는 시에서 ‘저장’을 눌러 보세요.<br>여기에 모아 둘게요.</div>
+ </section>
+ <footer>실린 시는 모두 저작권 보호 기간이 끝난 작품입니다(윤동주, 김소월, 김영랑, 이육사, 한용운, 이상화). 원문은 위키문헌 공개본을 따르고, 읽기 쉽게 현대 맞춤법으로 일부 다듬었습니다.</footer>
+</main>
+<script>
+{
+const P=[
+{id:"seosi",t:"서시",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1948",m:["sad","tired"],w:["any"],x:"죽는 날까지 하늘을 우러러\n한 점 부끄럼이 없기를,\n잎새에 이는 바람에도\n나는 괴로워했다.\n별을 노래하는 마음으로\n모든 죽어 가는 것을 사랑해야지\n그리고 나한테 주어진 길을\n걸어가야겠다.\n\n오늘 밤에도 별이 바람에 스치운다."},
+{id:"newroad",t:"새로운 길",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1948",m:["okay","good"],w:["sun","any"],x:"내를 건너서 숲으로\n고개를 넘어서 마을로\n\n어제도 가고 오늘도 갈\n나의 길 새로운 길\n\n민들레가 피고 까치가 날고\n아가씨가 지나고 바람이 일고\n\n나의 길은 언제나 새로운 길\n오늘도…… 내일도……\n\n내를 건너서 숲으로\n고개를 넘어서 마을로"},
+{id:"stars",t:"별 헤는 밤",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1948",m:["sad"],w:["sun","any"],x:"계절이 지나가는 하늘에는\n가을로 가득 차 있습니다.\n\n나는 아무 걱정도 없이\n가을 속의 별들을 다 헤일 듯합니다.\n\n가슴속에 하나 둘 새겨지는 별을\n이제 다 못 헤는 것은\n쉬이 아침이 오는 까닭이요,\n내일 밤이 남은 까닭이요,\n아직 나의 청춘이 다하지 않은 까닭입니다.\n\n별 하나에 추억과\n별 하나에 사랑과\n별 하나에 쓸쓸함과\n별 하나에 동경과\n별 하나에 시와\n별 하나에 어머니, 어머니,\n\n어머님, 나는 별 하나에 아름다운 말 한마디씩 불러 봅니다.\n소학교 때 책상을 같이했던 아이들의 이름과,\n패, 경, 옥 이런 이국 소녀들의 이름과,\n벌써 아기 어머니 된 계집애들의 이름과,\n가난한 이웃 사람들의 이름과,\n비둘기, 강아지, 토끼, 노새, 노루,\n프랑시스 잠, 라이너 마리아 릴케 이런 시인의 이름을 불러 봅니다.\n\n이네들은 너무나 멀리 있습니다.\n별이 아스라이 멀듯이,\n\n어머님,\n그리고 당신은 멀리 북간도에 계십니다.\n\n나는 무엇인지 그리워\n이 많은 별빛이 내린 언덕 위에\n내 이름자를 써 보고,\n흙으로 덮어 버리었습니다.\n\n딴은 밤을 새워 우는 벌레는\n부끄러운 이름을 슬퍼하는 까닭입니다.\n\n그러나 겨울이 지나고 나의 별에도 봄이 오면\n무덤 위에 파란 잔디가 피어나듯이\n내 이름자 묻힌 언덕 위에도\n자랑처럼 풀이 무성할 거외다."},
+{id:"sunflower",t:"해바라기 얼굴",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["good"],w:["sun"],x:"누나의 얼굴은\n해바라기 얼굴\n해가 금방 뜨자\n일터에 간다.\n\n해바라기 얼굴은\n누나의 얼굴\n얼굴이 숙어 들어\n집으로 온다."},
+{id:"sunwind",t:"햇빛·바람",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["good","okay"],w:["sun","any"],x:"손가락에 침 발라\n쏘옥, 쏙, 쏙.\n장에 가는 엄마 내다보려\n문풍지를\n쏘옥, 쏙, 쏙.\n\n아침에 햇빛이 반짝,\n\n손가락에 침 발라\n쏘옥, 쏙, 쏙.\n장에 가신 엄마 돌아오나\n문풍지를\n쏘옥, 쏙, 쏙.\n\n저녁에 바람이 솔솔."},
+{id:"spring2",t:"봄",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["good","tired"],w:["sun"],x:"우리 애기는\n아래 발치에서 코올코올,\n\n고양이는\n부뚜막에서 가릉가릉,\n\n애기 바람이\n나뭇가지에서 소올소올,\n\n아저씨 햇님이\n하늘 한가운데서 째앵째앵."},
+{id:"echo",t:"산울림",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["okay"],w:["any"],x:"까치가 울어서\n산울림,\n아무도 못 들은\n산울림,\n\n까치가 들었다,\n산울림,\n저 혼자 들었다,\n산울림."},
+{id:"cricket",t:"귀뚜라미와 나와",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["okay","tired"],w:["sun","any"],x:"귀뚜라미와 나와\n잔디밭에서 이야기했다.\n\n귀뚤귀뚤\n귀뚤귀뚤\n\n아무에게도 알려 주지 말고\n우리 둘만 알자고 약속했다.\n\n귀뚤귀뚤\n귀뚤귀뚤\n\n귀뚜라미와 나와\n달 밝은 밤에 이야기했다."},
+{id:"firefly",t:"반딧불",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["tired","okay"],w:["sun","any"],x:"가자 가자 가자\n숲으로 가자\n달 조각을 주우러\n숲으로 가자.\n\n그믐밤 반딧불은\n부서진 달 조각,\n\n가자 가자 가자\n숲으로 가자\n달 조각을 주우러\n숲으로 가자."},
+{id:"both",t:"둘 다",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["annoyed"],w:["sun","any"],x:"바다도 푸르고\n하늘도 푸르고\n\n바다도 끝없고\n하늘도 끝없고\n\n바다에 돌 던지고\n하늘에 침 뱉고\n\n바다는 벙글\n하늘은 잠잠."},
+{id:"fib",t:"거짓부리",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["annoyed","good"],w:["cloud","rain","snow","any"],x:"똑, 똑, 똑,\n문 좀 열어 주세요\n하룻밤 자고 갑시다.\n밤은 깊고 날은 추운데\n거 누굴까?\n문 열어 주고 보니\n검둥이의 꼬리가\n거짓부리한걸.\n\n꼬기요, 꼬기요,\n달걀 낳았다.\n간난아 어서 집어 가거라\n간난이 뛰어가 보니\n달걀은 무슨 달걀,\n고놈의 암탉이\n대낮에 새빨간\n거짓부리한걸."},
+{id:"snow",t:"눈",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["okay","sad","tired"],w:["snow","cloud"],x:"지난밤에\n눈이 소오복이 왔네\n\n지붕이랑\n길이랑 밭이랑\n추워한다고\n덮어 주는 이불인가 봐\n\n그러기에\n추운 겨울에만 내리지."},
+{id:"sparrow",t:"참새",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["annoyed","good"],w:["cloud","sun","any"],x:"가을 지난 마당은 하이얀 종이\n참새들이 글씨를 공부하지요.\n\n째액째액 입으로 받아 읽으며\n두 발로는 글씨를 연습하지요.\n\n하루 종일 글씨를 공부하여도\n짹 자 한 자밖에는 더 못 쓰는걸."},
+{id:"letter",t:"편지",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["sad"],w:["snow"],x:"누나!\n이 겨울에도\n눈이 가득히 왔습니다.\n\n흰 봉투에\n눈을 한 줌 넣고\n글씨도 쓰지 말고\n우표도 붙이지 말고\n말쑥하게 그대로\n편지를 부칠까요?\n\n누나 가신 나라엔\n눈이 아니 온다기에."},
+{id:"chimney",t:"굴뚝",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["good","okay"],w:["cloud","snow"],x:"산골짜기 오막살이 낮은 굴뚝엔\n몽기몽기 웬 연기 대낮에 솟나,\n\n감자를 굽는 게지 총각 애들이\n깜박깜박 검은 눈이 모여 앉아서\n입술에 꺼멓게 숯을 바르고\n옛이야기 한 커리에 감자 하나씩.\n\n산골짜기 오막살이 낮은 굴뚝엔\n살랑살랑 솟아나네 감자 굽는 내."},
+{id:"sunrain",t:"햇비",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["annoyed","good"],w:["rain","cloud"],x:"아씨처럼 내린다\n보슬보슬 햇비\n맞아 주자 다 같이\n옥수숫대처럼 크게\n닷 자 엿 자 자라게\n햇님이 웃는다\n나 보고 웃는다.\n\n하늘다리 놓였다\n알롱알롱 무지개\n노래하자 즐겁게\n동무들아 이리 오나\n다 같이 춤을 추자\n햇님이 웃는다\n즐거워 웃는다."},
+{id:"broom",t:"빗자루",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["annoyed"],w:["rain","cloud","snow"],x:"요오리 조리 베면 저고리 되고\n이이렇게 베면 큰 총 되지.\n누나하고 나하고\n가위로 종이 쏠았더니\n어머니가 빗자루 들고\n누나 하나 나 하나\n엉덩이를 때렸소.\n방바닥이 어지럽다고\n\n아아니 아니\n고놈의 빗자루가\n방바닥 쓸기 싫으니\n그랬지 그랬어\n괘씸하여 벽장 속에 감췄더니\n이튿날 아침 빗자루가 없다고\n어머니가 야단이지요."},
+{id:"roofcouple",t:"기왓장 내외",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["sad"],w:["rain"],x:"비 오는 날 저녁에 기왓장 내외\n잃어버린 외아들 생각나선지\n꼬부라진 잔등을 어루만지며\n쭈룩쭈룩 구슬피 울음 웁니다.\n\n대궐 지붕 위에서 기왓장 내외\n아름답던 옛날이 그리워선지\n주름 잡힌 얼굴을 어루만지며\n물끄러미 하늘만 쳐다봅니다."},
+{id:"chick",t:"병아리",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["tired","annoyed"],w:["any"],x:"“뾰, 뾰, 뾰\n엄마 젖 좀 주”\n병아리 소리.\n\n“꺽, 꺽, 꺽\n오냐 좀 기다려”\n엄마 닭 소리.\n\n좀 있다가\n병아리들은\n엄마 품속으로\n다 들어갔지요."},
+{id:"whateat",t:"무얼 먹고 사나",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["annoyed","okay"],w:["any"],x:"바닷가 사람\n물고기 잡아먹고 살고\n\n산골엣 사람\n감자 구워 먹고 살고\n\n별나라 사람\n무얼 먹고 사나."},
+{id:"babydawn",t:"애기의 새벽",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["tired"],w:["any"],x:"우리 집에는\n닭도 없단다.\n다만\n애기가 젖 달라 울어서\n새벽이 된다.\n\n우리 집에는\n시계도 없단다.\n다만\n애기가 젖 달라 보채어\n새벽이 된다."},
+{id:"shell",t:"조개껍질",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["sad"],w:["cloud","any"],x:"아롱아롱 조개껍데기\n울 언니 바닷가에서\n주워 온 조개껍데기\n\n여긴여긴 북쪽 나라요\n조개는 귀여운 선물\n장난감 조개껍데기\n\n데굴데굴 굴리며 놀다\n짝 잃은 조개껍데기\n한 짝을 그리워하네\n\n아롱아롱 조개껍데기\n나처럼 그리워하네\n물소리 바닷물 소리."},
+{id:"winter",t:"겨울",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["annoyed","okay"],w:["snow","cloud"],x:"처마 밑에\n시래기 다래미\n바삭바삭\n추워요.\n\n길바닥에\n말똥 동그라미\n달랑달랑\n얼어요."},
+{id:"dove",t:"비둘기",a:"윤동주",s:"『하늘과 바람과 별과 시』, 1955",m:["good","okay"],w:["sun"],x:"안아 보고 싶게 귀여운\n산비둘기 일곱 마리\n하늘 끝까지 보일 듯이 맑은 공일날 아침에\n벼를 거두어 빤빤한 논에\n앞을 다투어 모이를 주우며\n어려운 이야기를 주고받으오.\n\n날씬한 두 나래로 조용한 공기를 흔들어\n두 마리가 나오.\n집에 새끼 생각이 나는 모양이오."},
+{id:"azalea",t:"진달래꽃",a:"김소월",s:"『진달래꽃』, 1925",m:["sad"],w:["sun","any"],x:"나 보기가 역겨워\n가실 때에는\n말없이 고이 보내 드리오리다.\n\n영변에 약산\n진달래꽃\n아름 따다 가실 길에 뿌리오리다.\n\n가시는 걸음걸음\n놓인 그 꽃을\n사뿐히 즈려밟고 가시옵소서.\n\n나 보기가 역겨워\n가실 때에는\n죽어도 아니 눈물 흘리오리다."},
+{id:"sanyuhwa",t:"산유화",a:"김소월",s:"『진달래꽃』, 1925",m:["tired","okay"],w:["sun","any"],x:"산에는 꽃 피네\n꽃이 피네\n갈 봄 여름 없이\n꽃이 피네\n\n산에\n산에\n피는 꽃은\n저만치 혼자서 피어 있네\n\n산에서 우는 작은 새요\n꽃이 좋아\n산에서\n사노라네\n\n산에는 꽃 지네\n꽃이 지네\n갈 봄 여름 없이\n꽃이 지네"},
+{id:"mom",t:"엄마야 누나야",a:"김소월",s:"『진달래꽃』, 1925",m:["tired","sad"],w:["any"],x:"엄마야 누나야 강변 살자,\n뜰에는 반짝이는 금모래 빛,\n뒷문 밖에는 갈잎의 노래\n엄마야 누나야 강변 살자."},
+{id:"later",t:"먼 후일",a:"김소월",s:"『진달래꽃』, 1925",m:["sad"],w:["any"],x:"먼 훗날 당신이 찾으시면\n그때에 내 말이 “잊었노라”\n\n당신이 속으로 나무라면\n“무척 그리다가 잊었노라”\n\n그래도 당신이 나무라면\n“믿기지 않아서 잊었노라”\n\n오늘도 어제도 아니 잊고\n먼 훗날 그때에 “잊었노라”"},
+{id:"grass",t:"금잔디",a:"김소월",s:"『진달래꽃』, 1925",m:["good"],w:["sun"],x:"잔디,\n잔디,\n금잔디,\n심심산천에 붙는 불은\n가신 님 무덤가에 금잔디\n봄이 왔네, 봄빛이 왔네\n버드나무 끝에도 실가지에.\n봄빛이 왔네, 봄날이 왔네\n심심산천에도 금잔디에."},
+{id:"goway",t:"가는 길",a:"김소월",s:"『진달래꽃』, 1925",m:["sad"],w:["cloud","any"],x:"그립다\n말을 할까\n하니 그리워\n\n그냥 갈까\n그래도\n다시 더 한 번……\n\n저 산에도 까마귀, 들에 까마귀,\n서산에는 해 진다고\n지저귑니다.\n\n앞강물 뒷강물,\n흐르는 물은\n어서 따라오라고 따라가자고\n흘러도 연달아 흐릅디다려."},
+{id:"comingsnow",t:"오시는 눈",a:"김소월",s:"『진달래꽃』, 1925",m:["okay","tired"],w:["snow"],x:"땅 위에 새하얗게 오시는 눈.\n기다리는 날에는 오시는 눈.\n오늘도 저 안 온 날 오시는 눈.\n저녁불 켤 때마다 오시는 눈."},
+{id:"didntknow",t:"예전엔 미처 몰랐어요",a:"김소월",s:"『진달래꽃』, 1925",m:["sad"],w:["any"],x:"봄 가을 없이 밤마다 돋는 달도\n“예전엔 미처 몰랐어요.”\n\n이렇게 사무치게 그리울 줄도\n“예전엔 미처 몰랐어요.”\n\n달이 암만 밝아도 쳐다볼 줄을\n“예전엔 미처 몰랐어요.”\n\n이제금 저 달이 설움인 줄은\n“예전엔 미처 몰랐어요.”"},
+{id:"stonewall",t:"돌담에 속삭이는 햇발",a:"김영랑",s:"『영랑시집』, 1935",m:["good","okay"],w:["sun"],x:"돌담에 속삭이는 햇발같이\n풀 아래 웃음 짓는 샘물같이\n내 마음 고요히 고운 봄 길 위에\n오늘 하루 하늘을 우러르고 싶다\n\n새악시 볼에 떠오는 부끄럼같이\n시의 가슴을 살포시 젖는 물결같이\n보드레한 에메랄드 얇게 흐르는\n실비단 하늘을 바라보고 싶다"},
+{id:"peony",t:"모란이 피기까지는",a:"김영랑",s:"『영랑시집』, 1935",m:["sad"],w:["sun","any"],x:"모란이 피기까지는\n나는 아직 나의 봄을 기다리고 있을 테요\n모란이 뚝뚝 떨어져 버린 날\n나는 비로소 봄을 여읜 설움에 잠길 테요\n오월 어느 날 그 하루 무덥던 날\n떨어져 누운 꽃잎마저 시들어 버리고는\n천지에 모란은 자취도 없어지고\n뻗쳐 오르던 내 보람 서운케 무너졌느니\n\n모란이 지고 말면 그뿐 내 한 해는 다 가고 말아\n삼백예순 날 하냥 섭섭해 우옵내다\n모란이 피기까지는\n나는 아직 기다리고 있을 테요 찬란한 슬픔의 봄을"},
+{id:"maple",t:"오매 단풍 들것네",a:"김영랑",s:"『영랑시집』, 1935",m:["good","annoyed"],w:["sun","cloud"],x:"“오매 단풍 들것네”\n장광에 골 붉은 감잎 날아와\n누이는 놀란 듯이 치어다보며\n“오매 단풍 들것네”\n\n추석이 내일모레 기다리니\n바람이 잦아서 걱정이리\n누이의 마음아 나를 보아라\n“오매 단풍 들것네”"},
+{id:"knowme",t:"내 마음을 아실 이",a:"김영랑",s:"『영랑시집』, 1935",m:["sad"],w:["cloud","rain","any"],x:"내 마음을 아실 이\n내 혼자 마음 날같이 아실 이\n그래도 어디나 계실 것이면\n\n내 마음에 때때로 어리우는 티끌과\n속임 없는 눈물의 간곡한 방울방울\n푸른 밤 고이 맺는 이슬 같은 보람을\n보밴 듯 감추었다 내어 드리지\n\n아! 그립다\n내 혼자 마음 날같이 아실 이\n꿈에나 아득히 보이는가\n\n향 맑은 옥돌에 불이 달아\n사랑은 타기도 하오련만\n불빛에 연긴 듯 희미론 마음은\n사랑도 모르리 내 혼자 마음은"},
+{id:"grapes",t:"청포도",a:"이육사",s:"『문장』, 1939",m:["good","okay"],w:["sun"],x:"내 고장 칠월은\n청포도가 익어 가는 시절\n\n이 마을 전설이 주저리주저리 열리고\n먼 데 하늘이 꿈꾸며 알알이 들어와 박혀\n\n하늘 밑 푸른 바다가 가슴을 열고\n흰 돛단배가 곱게 밀려서 오면\n\n내가 바라는 손님은 고달픈 몸으로\n청포를 입고 찾아온다고 했으니\n\n내 그를 맞아 이 포도를 따 먹으면\n두 손은 함뿍 적셔도 좋으련\n\n아이야 우리 식탁엔 은쟁반에\n하이얀 모시 수건을 마련해 두렴"},
+{id:"unknown",t:"알 수 없어요",a:"한용운",s:"『님의 침묵』, 1926",m:["okay","tired"],w:["rain","cloud","any"],x:"바람도 없는 공중에 수직의 파문을 내이며\n고요히 떨어지는 오동잎은 누구의 발자취입니까\n지리한 장마 끝에 서풍에 몰려가는 무서운 검은 구름의 터진 틈으로\n언뜻언뜻 보이는 푸른 하늘은 누구의 얼굴입니까\n꽃도 없는 깊은 나무에 푸른 이끼를 거쳐서\n옛 탑 위의 고요한 하늘을 스치는 알 수 없는 향기는 누구의 입김입니까\n근원은 알지도 못할 곳에서 나서 돌부리를 울리고\n가늘게 흐르는 작은 시내는 굽이굽이 누구의 노래입니까\n연꽃 같은 발꿈치로 가이 없는 바다를 밟고 옥 같은 손으로 끝없는 하늘을 만지면서\n떨어지는 날을 곱게 단장하는 저녁놀은 누구의 시입니까\n타고 남은 재가 다시 기름이 됩니다\n그칠 줄을 모르고 타는 나의 가슴은 누구의 밤을 지키는 약한 등불입니까"},
+{id:"ferry",t:"나룻배와 행인",a:"한용운",s:"『님의 침묵』, 1926",m:["tired","sad"],w:["rain","snow","any"],x:"나는 나룻배\n당신은 행인\n\n당신은 흙발로 나를 짓밟습니다\n나는 당신을 안고 물을 건너갑니다\n나는 당신을 안으면 깊으나 옅으나 급한 여울이나 건너갑니다\n\n만일 당신이 아니 오시면 나는 바람을 쐬고 눈비를 맞으며\n밤에서 낮까지 당신을 기다리고 있습니다\n당신은 물만 건너면 나를 돌아보지도 않고 가십니다그려\n\n그러나 당신이 언제든지 오실 줄만은 알아요\n나는 당신을 기다리면서 날마다 날마다 낡아 갑니다\n\n나는 나룻배\n당신은 행인"},
+{id:"silence",t:"님의 침묵",a:"한용운",s:"『님의 침묵』, 1926",m:["sad"],w:["cloud","any"],x:"님은 갔습니다. 아아, 사랑하는 나의 님은 갔습니다.\n푸른 산빛을 깨치고 단풍나무 숲을 향하여 난 작은 길을 걸어서 차마 떨치고 갔습니다.\n황금의 꽃같이 굳고 빛나던 옛 맹세는 차디찬 티끌이 되어서 한숨의 미풍에 날아갔습니다.\n날카로운 첫 키스의 추억은 나의 운명의 지침을 돌려놓고 뒷걸음쳐서 사라졌습니다.\n나는 향기로운 님의 말소리에 귀먹고 꽃다운 님의 얼굴에 눈멀었습니다.\n사랑도 사람의 일이라 만날 때에 미리 떠날 것을 염려하고 경계하지 아니한 것은 아니지만, 이별은 뜻밖의 일이 되고 놀란 가슴은 새로운 슬픔에 터집니다.\n그러나 이별을 쓸데없는 눈물의 원천으로 만들고 마는 것은 스스로 사랑을 깨치는 것인 줄 아는 까닭에, 걷잡을 수 없는 슬픔의 힘을 옮겨서 새 희망의 정수박이에 들어부었습니다.\n우리는 만날 때에 떠날 것을 염려하는 것과 같이 떠날 때에 다시 만날 것을 믿습니다.\n아아, 님은 갔지마는 나는 님을 보내지 아니하였습니다.\n제 곡조를 못 이기는 사랑의 노래는 님의 침묵을 휩싸고 돕니다."},
+{id:"afterrain",t:"비 갠 아침",a:"이상화",s:"『개벽』, 1925",m:["good","annoyed","tired"],w:["rain","cloud"],x:"밤이 새도록 퍼붓던 그 비도 그치고\n동편 하늘이 이제야 붉으레하다.\n기다리는 듯 고요한 이 땅 위로\n해는 점잖게 돋아 오른다.\n\n눈부시는 이 땅\n아름다운 이 땅\n내야 세상이 너무도 밝고 깨끗해서\n발을 내밀기에 황송만 하다.\n\n해는 모든 것에게 젖을 주었나 보다\n동무여 보아라\n우리의 앞뒤로 있는 모든 것이\n햇살의 가닥 가닥을 잡고 빨지 않느냐.\n\n이런 기쁨이 또 있으랴\n이런 좋은 일이 또 있으랴\n이 땅은 사랑 뭉텅이 같구나\n아 오늘의 우리 목숨은 복스러워도 보인다."}
+];
+const W=[["sun","맑음"],["cloud","흐림"],["rain","비"],["snow","눈"]];
+const M=[["good","좋아요"],["okay","그저 그래요"],["sad","슬퍼요"],["annoyed","짜증 나요"],["tired","지쳤어요"]];
+const WHY={good:"기분 좋은 날엔 은은하고 향긋한 시를",okay:"잔잔한 날엔 따뜻한 시를",sad:"슬픈 날엔 곁을 지켜 주는 시를",annoyed:"짜증 나는 날엔 피식 웃음이 나는 시를",tired:"지친 날엔 쉬어 가는 시를"};
+const HELLO={sun:"햇살 좋은 날, 시 한 편",cloud:"흐린 날, 마음에 볕 한 줌",rain:"비 오는 날, 시 한 우산",snow:"눈 오는 날, 따뜻한 시 한 편"};
+const ART={
+sun:'<circle cx="95" cy="50" r="26" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="5" stroke-linecap="round"><path d="M95 8v10M95 82v10M53 50h10M127 50h10M66 21l7 7M117 72l7 7M66 79l7-7M117 28l7-7"/></g>',
+cloud:'<ellipse cx="62" cy="62" rx="34" ry="22" fill="#efeaf8"/><ellipse cx="96" cy="52" rx="34" ry="28" fill="#fff"/><ellipse cx="118" cy="68" rx="24" ry="16" fill="#efeaf8"/>',
+rain:'<ellipse cx="66" cy="40" rx="32" ry="20" fill="#dfe6f5"/><ellipse cx="98" cy="34" rx="32" ry="24" fill="#fff"/><g stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M58 70l-5 14M78 70l-5 14M98 70l-5 14M118 70l-5 14M68 92l-4 10M108 92l-4 10"/></g>',
+snow:'<ellipse cx="70" cy="40" rx="32" ry="20" fill="#fff"/><ellipse cx="100" cy="34" rx="30" ry="22" fill="#fff"/><g fill="#9fb2d6"><circle cx="56" cy="76" r="4"/><circle cx="80" cy="88" r="4"/><circle cx="104" cy="74" r="4"/><circle cx="124" cy="92" r="4"/><circle cx="70" cy="102" r="3"/><circle cx="114" cy="104" r="3"/></g>'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const ls={get(k,d){try{const v=localStorage.getItem("maeumsi:"+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem("maeumsi:"+k,JSON.stringify(v))}catch{}}};
+const st=ls.get("state",{});
+let weather=st.day===today()&&st.weather?st.weather:(ls.get("lastWeather","sun"));
+let mood=st.day===today()?st.mood:null;
+let cur=null;
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const fits=(p,k,v)=>p[k].includes(v);
+function choose(exclude){
+ const seen=ls.get("seen",{}),now=Date.now();
+ const recent=id=>seen[id]&&now-seen[id]<7*864e5;
+ const tiers=[p=>fits(p,"m",mood)&&fits(p,"w",weather),p=>fits(p,"m",mood)&&fits(p,"w","any"),p=>fits(p,"m",mood),p=>fits(p,"w",weather),()=>true];
+ for(const fresh of[true,false])for(const t of tiers){
+  const c=P.filter(p=>t(p)&&p.id!==exclude&&(!fresh||!recent(p.id)));
+  if(c.length)return c[Math.floor(Math.random()*c.length)];
+ }
+ return P[0];
+}
+function remember(p){const seen=ls.get("seen",{});seen[p.id]=Date.now();ls.set("seen",seen);ls.set("state",{day:today(),weather,mood,poem:p.id})}
+function chips(){
+ $("wChips").innerHTML=W.map(([k,l])=>`<button class="chip" data-w="${k}" aria-pressed="${k===weather}">${l}</button>`).join("");
+ $("mChips").innerHTML=M.map(([k,l])=>`<button class="chip" data-m="${k}" aria-pressed="${k===mood}">${l}</button>`).join("");
+ document.documentElement.dataset.w=weather;
+ $("art").innerHTML=ART[weather];$("hello").textContent=HELLO[weather];
+}
+function show(p){
+ stopRead();cur=p;
+ $("pickFirst").hidden=true;$("poemBox").hidden=false;
+ const lines=p.x.split("\n");
+ $("poem").innerHTML=`<p class="why">${esc(WHY[mood]||"오늘의 시")}</p><h3>${esc(p.t)}</h3><p class="poet">${esc(p.a)}</p><div class="lines" id="lines">${lines.map((l,i)=>l.trim()?`<button class="ln" data-i="${i}">${esc(l)}</button>`:`<div class="gap"></div>`).join("")}</div><p class="src">${esc(p.s)}</p>`;
+ paintSave();
+}
+function render(){
+ chips();
+ if(!mood){$("pickFirst").hidden=false;$("poemBox").hidden=true;return}
+ const s=ls.get("state",{});
+ const p=s.day===today()&&s.mood===mood&&s.weather===weather&&byId[s.poem]?byId[s.poem]:choose();
+ remember(p);show(p);
+}
+$("wChips").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;weather=b.dataset.w;ls.set("lastWeather",weather);render()});
+$("mChips").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;mood=b.dataset.m;render()});
+$("nextBtn").addEventListener("click",()=>{if(!mood)return;const p=choose(cur&&cur.id);remember(p);show(p);$("poem").scrollIntoView({behavior:"smooth",block:"start"})});
+
+/* ---------- 저장 ---------- */
+let saved=ls.get("saved",{});let db=null,col=null;
+function paintSave(){if(!cur)return;const on=!!saved[cur.id];$("saveBtn").textContent=on?"저장됨":"저장";$("saveBtn").classList.toggle("saved",on);$("saveBtn").setAttribute("aria-pressed",on)}
+function paintSaved(){
+ const ids=Object.keys(saved).filter(id=>byId[id]).sort((a,b)=>saved[b]-saved[a]);
+ $("savedEmpty").hidden=ids.length>0;
+ $("savedList").innerHTML=ids.map(id=>{const p=byId[id];return `<li><button data-open="${id}"><b>${esc(p.t)}</b><span>${esc(p.a)} · ${esc(p.x.split("\n")[0])}</span></button></li>`}).join("");
+}
+$("saveBtn").addEventListener("click",()=>{
+ if(!cur)return;const id=cur.id;
+ if(saved[id]){delete saved[id];if(col)col.doc(id).delete().catch(()=>{})}
+ else{saved[id]=Date.now();if(col)col.doc(id).set({savedAt:saved[id]}).catch(()=>{})}
+ ls.set("saved",saved);paintSave();paintSaved();
+});
+$("savedList").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;const p=byId[b.dataset.open];if(!mood)mood=p.m[0];location.hash="";route();show(p);chips()});
+(async()=>{try{
+ if(!window.claude)return;
+ const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+ if(!d||!u)return;const uid=await u.id();if(!uid)return;
+ db=d;col=db.collection("data/users/"+uid);
+ col.onSnapshot(snap=>{
+  if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+  const remote={};snap.docs.forEach(x=>{const v=x.data();remote[x.id]=v.savedAt||1});
+  for(const id in saved)if(!remote[id]){remote[id]=saved[id];col.doc(id).set({savedAt:saved[id]}).catch(()=>{})}
+  saved=remote;ls.set("saved",saved);paintSave();paintSaved();
+ },()=>{});
+}catch{}})();
+
+/* ---------- 따라 읽기 ---------- */
+let tts=null,run=0;
+if(window.claude)claude.use("tts").then(t=>{tts=t}).catch(()=>{});
+const synth="speechSynthesis" in window?window.speechSynthesis:null;
+const rate=()=>+$("rate").value,pause=()=>+$("pause").value*1000;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function speak(text){
+ if(tts)return tts.speak(text,{rate:rate(),language:"ko"});
+ if(synth)return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";const kv=synth.getVoices().find(v=>/^ko/i.test(v.lang));if(kv)u.voice=kv;u.rate=rate();u.onend=res;u.onerror=res;synth.speak(u)});
+ return Promise.reject({code:"none"});
+}
+function mark(i){document.querySelectorAll("#lines .ln").forEach(b=>b.classList.toggle("on",+b.dataset.i===i));const el=document.querySelector(`#lines .ln[data-i="${i}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}
+function stopRead(){run++;try{tts&&tts.stop()}catch{}try{synth&&synth.cancel()}catch{}
+ const L=$("lines");if(L)L.parentElement.classList.remove("reading");$("readBtn").textContent="따라 읽기";mark(-1)}
+async function readFrom(start){
+ if(!tts&&!synth){$("readNote").textContent="이 화면에서는 읽어 주기를 쓸 수 없어요. 시를 천천히 소리 내어 읽어 보세요.";return}
+ stopRead();const me=run;
+ $("poem").classList.add("reading");$("readBtn").textContent="멈춤";
+ const lines=cur.x.split("\n");
+ for(let i=start;i<lines.length;i++){
+  if(me!==run)return;
+  if(!lines[i].trim()){await wait(pause()/2);continue}
+  mark(i);
+  try{await speak(lines[i])}catch(e){if(me!==run)return;if(e&&e.code==="not_granted"){tts=null;if(!synth){stopRead();return}}}
+  if(me!==run)return;
+  await wait(pause());
+ }
+ if(me===run){stopRead();$("readBtn").textContent="다시 따라 읽기"}
+}
+$("readBtn").addEventListener("click",()=>{if($("poem").classList.contains("reading"))stopRead();else readFrom(0)});
+$("poem").addEventListener("click",e=>{const b=e.target.closest(".ln");if(b)readFrom(+b.dataset.i)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRead()});
+
+/* ---------- 화면 전환 ---------- */
+function route(){
+ const s=location.hash==="#saved";
+ if(s)stopRead();
+ $("today").hidden=s;$("saved").hidden=!s;
+ $("navToday").toggleAttribute("aria-current",!s);$("navSaved").toggleAttribute("aria-current",s);
+ if(!s)$("navToday").setAttribute("aria-current","page");else $("navSaved").setAttribute("aria-current","page");
+ $("sub").textContent=s?"마음에 담아 둔 시들이에요.":"날씨와 기분을 고르면 어울리는 시를 건네 드려요.";
+ paintSaved();
+}
+$("navToday").addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"",location.pathname+location.search);route()});
+window.addEventListener("hashchange",route);
+route();render();
+}
+</script>
+</body>
+</html>
