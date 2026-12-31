@@ -240,9 +240,18 @@ if(window.claude)claude.use("tts").then(t=>{tts=t}).catch(()=>{});
 const synth="speechSynthesis" in window?window.speechSynthesis:null;
 const rate=()=>+$("rate").value,pause=()=>+$("pause").value*1000;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function bestVoice(){
+ const vs=synth.getVoices().filter(v=>/^ko/i.test(v.lang));if(!vs.length)return null;
+ const score=v=>{const n=(v.name+" "+v.voiceURI).toLowerCase();let s=0;
+  if(/premium|고품질/.test(n))s+=40;if(/enhanced|향상/.test(n))s+=30;if(/neural|natural|online|google/.test(n))s+=20;
+  if(/yuna|유나|sora|소라|suhyun|수현|female|여성|heami|sunhi|선히|jimin|지민/.test(n))s+=10;
+  if(/minsu|민수|jian|male|남성|injoon|인준|grandpa|grandma|eddy|reed|rocko|flo|sandy|shelley/.test(n))s-=15;return s};
+ return vs.sort((a,b)=>score(b)-score(a))[0];
+}
+if(synth&&synth.addEventListener)synth.addEventListener("voiceschanged",()=>{});
 function speak(text){
  if(tts)return tts.speak(text,{rate:rate(),language:"ko"});
- if(synth)return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";const kv=synth.getVoices().find(v=>/^ko/i.test(v.lang));if(kv)u.voice=kv;u.rate=rate();u.onend=res;u.onerror=res;synth.speak(u)});
+ if(synth)return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";const kv=bestVoice();if(kv)u.voice=kv;u.rate=rate();u.onend=res;u.onerror=res;synth.speak(u)});
  return Promise.reject({code:"none"});
 }
 function mark(i){document.querySelectorAll("#lines .ln").forEach(b=>b.classList.toggle("on",+b.dataset.i===i));const el=document.querySelector(`#lines .ln[data-i="${i}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}
